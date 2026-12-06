@@ -4,6 +4,7 @@ set -eu
 
 MOD_SRC="$(cd "$(dirname "$0")" && pwd)"
 WORK="${Q3_WRECKED_WORK_DIR:-$MOD_SRC/build}"
+mkdir -p "$WORK" && WORK="$(cd "$WORK" && pwd)"
 IOQ3="$WORK/engine"
 BUILD="$IOQ3/build-win64"
 MOD="wrecked-quake-iii-arena"

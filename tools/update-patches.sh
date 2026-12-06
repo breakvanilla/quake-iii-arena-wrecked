@@ -4,7 +4,9 @@
 set -eu
 
 MOD_SRC="$(cd "$(dirname "$0")/.." && pwd)"
-IOQ3="${Q3_WRECKED_WORK_DIR:-$MOD_SRC/build}/engine"
+WORK="${Q3_WRECKED_WORK_DIR:-$MOD_SRC/build}"
+mkdir -p "$WORK" && WORK="$(cd "$WORK" && pwd)"
+IOQ3="$WORK/engine"
 REV="$(sed -n 's/^IOQ3_REV=//p' "$MOD_SRC/build.sh")"
 TMP="$(mktemp -d /tmp/wrecked-patches.XXXXXX)"
 trap 'rm -rf "$TMP"' EXIT

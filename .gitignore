@@ -1,5 +1,7 @@
 # default work folder: upstream ioquake3 with patches/ applied (engine/) and release zips (dist/)
 /build/
+# local work files
+/local/
 
 # Python
 __pycache__/

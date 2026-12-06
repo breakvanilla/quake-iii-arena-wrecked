@@ -34,7 +34,7 @@ Website: [breakvanilla.com](https://breakvanilla.com/). Videos: [youtube.com/@Br
 
 Needs macOS with Xcode command line tools, CMake and Python 3. The Windows build also needs MinGW-w64 (`brew install mingw-w64`).
 
-The scripts keep the ioquake3 checkout with its builds (`engine/`) and the release zips (`dist/`) in a work folder: `build/` in this repository, or the absolute path in `Q3_WRECKED_WORK_DIR` if set.
+The scripts keep the ioquake3 checkout with its builds (`engine/`) and the release zips (`dist/`) in a work folder: `build/` in this repository, or the folder in `Q3_WRECKED_WORK_DIR` if set. The paths below use the default `build/`.
 
 ```sh
 ./build.sh

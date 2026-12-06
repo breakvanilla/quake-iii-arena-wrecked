@@ -2,20 +2,21 @@
 set -eu
 
 MOD_SRC="$(cd "$(dirname "$0")" && pwd)"
-IOQ3="$MOD_SRC/local/engine"
+# work folder for the ioquake3 checkout with its builds (engine/) and the release zips (dist/): Q3_WRECKED_WORK_DIR, an absolute path, or build/ in this repository
+IOQ3="${Q3_WRECKED_WORK_DIR:-$MOD_SRC/build}/engine"
 MOD="wrecked-quake-iii-arena"
 INSTALL_DIR="$HOME/Library/Application Support/Quake3/$MOD"
 STAGE="$(mktemp -d /tmp/$MOD-stage.XXXXXX)"
 trap 'rm -rf "$STAGE"' EXIT
 IOQ3_REV=87a99d18206e878a20289f05ac3c16005dcae5c3
 
-# local/engine/ is upstream ioquake3 at IOQ3_REV with patches/ on top
+# engine/ is upstream ioquake3 at IOQ3_REV with patches/ on top
 if [ ! -d "$IOQ3/.git" ]; then
 	git clone https://github.com/ioquake/ioq3 "$IOQ3"
 	git -C "$IOQ3" checkout -q "$IOQ3_REV"
 	git -C "$IOQ3" apply -q --3way "$MOD_SRC"/patches/*.patch
 fi
-"$MOD_SRC/tools/update-patches.sh" --check || echo "Note: local/engine/ has changes not in patches/ yet, run tools/update-patches.sh"
+"$MOD_SRC/tools/update-patches.sh" --check || echo "Note: $IOQ3 has changes not in patches/ yet, run tools/update-patches.sh"
 
 # the prefix map keeps this checkout's path out of the binaries' __FILE__ strings
 cmake -S "$IOQ3" -B "$IOQ3/build" -Wno-dev -DCMAKE_C_FLAGS="-ffile-prefix-map=$IOQ3/=" \

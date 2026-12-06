@@ -1,10 +1,10 @@
 #!/bin/sh
-# Writes the changes made in local/engine/ back into patches/, one patch per part of the engine.
+# Writes the changes made in the engine/ checkout (see build.sh) back into patches/, one patch per part of the engine.
 # With --check, only reports whether patches/ is out of date (exit 1).
 set -eu
 
 MOD_SRC="$(cd "$(dirname "$0")/.." && pwd)"
-IOQ3="$MOD_SRC/local/engine"
+IOQ3="${Q3_WRECKED_WORK_DIR:-$MOD_SRC/build}/engine"
 REV="$(sed -n 's/^IOQ3_REV=//p' "$MOD_SRC/build.sh")"
 TMP="$(mktemp -d /tmp/wrecked-patches.XXXXXX)"
 trap 'rm -rf "$TMP"' EXIT
@@ -21,7 +21,7 @@ PARTS="
 06-renderer:code/renderergl2 code/renderercommon code/sdl
 "
 
-# new files show up in the diff only once git knows about them; a copy of the index keeps local/engine/'s own untouched
+# new files show up in the diff only once git knows about them; a copy of the index keeps the engine's own untouched
 cp "$IOQ3/.git/index" "$TMP/index"
 export GIT_INDEX_FILE="$TMP/index"
 git -C "$IOQ3" add --intent-to-add .

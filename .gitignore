@@ -1,5 +1,5 @@
-# upstream ioquake3 with patches/ applied (engine/), release zips (dist/), test scripts and other local data
-/local/
+# default work folder: upstream ioquake3 with patches/ applied (engine/) and release zips (dist/)
+/build/
 
 # Python
 __pycache__/

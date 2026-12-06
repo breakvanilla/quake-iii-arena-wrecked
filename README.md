@@ -26,13 +26,15 @@ Website: [breakvanilla.com](https://breakvanilla.com/). Videos: [youtube.com/@Br
 - `scripts/`: the mod's shaders.
 - `docs/`: the GIFs in this README.
 - `tools/`: Python scripts that generate the mod's textures, rubble models and sounds at build time, and `update-patches.sh`, which writes engine changes back into `patches/`.
-- `build.sh`: on the first run clones ioquake3 into `local/engine/` at upstream commit `87a99d1` of https://github.com/ioquake/ioq3 and applies `patches/`. Then it builds the engine and the game code for macOS and installs the mod pk3 into `~/Library/Application Support/Quake3/wrecked-quake-iii-arena/`.
-- `package-mac.sh`: packs the macOS release zip into `local/dist/`. Run `build.sh` first.
-- `package-windows.sh` and `mingw-w64.cmake`: cross-compile the game for 64-bit Windows on macOS and pack the Windows release zip into `local/dist/`. Run `build.sh` first, it makes the pk3.
+- `build.sh`: on the first run clones ioquake3 into `engine/` in the work folder (see Building) at upstream commit `87a99d1` of https://github.com/ioquake/ioq3 and applies `patches/`. Then it builds the engine and the game code for macOS and installs the mod pk3 into `~/Library/Application Support/Quake3/wrecked-quake-iii-arena/`.
+- `package-mac.sh`: packs the macOS release zip into `dist/` in the work folder. Run `build.sh` first.
+- `package-windows.sh` and `mingw-w64.cmake`: cross-compile the game for 64-bit Windows on macOS and pack the Windows release zip into `dist/` in the work folder. Run `build.sh` first, it makes the pk3.
 
 ## Building
 
 Needs macOS with Xcode command line tools, CMake and Python 3. The Windows build also needs MinGW-w64 (`brew install mingw-w64`).
+
+The scripts keep the ioquake3 checkout with its builds (`engine/`) and the release zips (`dist/`) in a work folder: `build/` in this repository, or the absolute path in `Q3_WRECKED_WORK_DIR` if set.
 
 ```sh
 ./build.sh
@@ -40,13 +42,13 @@ Needs macOS with Xcode command line tools, CMake and Python 3. The Windows build
 ./package-windows.sh
 ```
 
-To play the build, run `local/engine/build/Release/ioquake3.app` with `+set fs_game wrecked-quake-iii-arena`.
+To play the build, run `build/engine/build/Release/ioquake3.app` with `+set fs_game wrecked-quake-iii-arena`.
 
 ## Changing the engine
 
-`local/engine/` is a plain git clone of ioquake3 and is not part of this repository; `git -C local/engine diff` shows everything the mod changes. Edit the code there, then run `tools/update-patches.sh` to write the changes back into `patches/`. `build.sh` warns when `local/engine/` has changes that are not in `patches/` yet. If a changed file is outside the six parts, `update-patches.sh` stops; add its directory to `PARTS` in the script.
+`build/engine/` is a plain git clone of ioquake3 and is not part of this repository; `git -C build/engine diff` shows everything the mod changes. Edit the code there, then run `tools/update-patches.sh` to write the changes back into `patches/`. `build.sh` warns when `build/engine/` has changes that are not in `patches/` yet. If a changed file is outside the six parts, `update-patches.sh` stops; add its directory to `PARTS` in the script.
 
-To move to a newer ioquake3: run `tools/update-patches.sh`, move `local/engine/` away, set `IOQ3_REV` in `build.sh` to the new upstream commit and run `build.sh`. Patches that no longer apply cleanly leave conflict markers in `local/engine/`; fix them, run `tools/update-patches.sh` and build again.
+To move to a newer ioquake3: run `tools/update-patches.sh`, move `build/engine/` away, set `IOQ3_REV` in `build.sh` to the new upstream commit and run `build.sh`. Patches that no longer apply cleanly leave conflict markers in `build/engine/`; fix them, run `tools/update-patches.sh` and build again.
 
 ## Console settings
 

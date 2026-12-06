@@ -3,12 +3,13 @@
 set -eu
 
 MOD_SRC="$(cd "$(dirname "$0")" && pwd)"
-IOQ3="$MOD_SRC/local/engine"
+WORK="${Q3_WRECKED_WORK_DIR:-$MOD_SRC/build}"
+IOQ3="$WORK/engine"
 BUILD="$IOQ3/build-win64"
 MOD="wrecked-quake-iii-arena"
 NAME="Wrecked Quake III Arena"
 PK3="$HOME/Library/Application Support/Quake3/$MOD/$MOD.pk3"
-OUT="$MOD_SRC/local/dist/$MOD-windows.zip"
+OUT="$WORK/dist/$MOD-windows.zip"
 STAGE="$(mktemp -d /tmp/$MOD-win.XXXXXX)"
 trap 'rm -rf "$STAGE"' EXIT
 

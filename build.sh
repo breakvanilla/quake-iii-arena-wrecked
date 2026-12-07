@@ -1,10 +1,10 @@
 #!/bin/sh
 set -eu
 
-MOD_SRC="$(cd "$(dirname "$0")" && pwd)"
+MOD_SRC="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 # work folder for the ioquake3 checkout with its builds (engine/) and the release zips (dist/): Q3_WRECKED_WORK_DIR, or build/ in this repository
 WORK="${Q3_WRECKED_WORK_DIR:-$MOD_SRC/build}"
-mkdir -p "$WORK" && WORK="$(cd "$WORK" && pwd)"
+mkdir -p "$WORK" && WORK="$(CDPATH='' cd -- "$WORK" && pwd)"
 IOQ3="$WORK/engine"
 MOD="wrecked-quake-iii-arena"
 INSTALL_DIR="$HOME/Library/Application Support/Quake3/$MOD"

@@ -2,9 +2,9 @@
 # Packs the built game and mod into a zip that players unpack into their Quake III Arena folder
 set -eu
 
-MOD_SRC="$(cd "$(dirname "$0")" && pwd)"
+MOD_SRC="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 WORK="${Q3_WRECKED_WORK_DIR:-$MOD_SRC/build}"
-mkdir -p "$WORK" && WORK="$(cd "$WORK" && pwd)"
+mkdir -p "$WORK" && WORK="$(CDPATH='' cd -- "$WORK" && pwd)"
 IOQ3="$WORK/engine"
 MOD="wrecked-quake-iii-arena"
 NAME="Wrecked Quake III Arena"

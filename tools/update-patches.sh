@@ -3,9 +3,9 @@
 # With --check, only reports whether patches/ is out of date (exit 1).
 set -eu
 
-MOD_SRC="$(cd "$(dirname "$0")/.." && pwd)"
+MOD_SRC="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 WORK="${Q3_WRECKED_WORK_DIR:-$MOD_SRC/build}"
-mkdir -p "$WORK" && WORK="$(cd "$WORK" && pwd)"
+mkdir -p "$WORK" && WORK="$(CDPATH='' cd -- "$WORK" && pwd)"
 IOQ3="$WORK/engine"
 REV="$(sed -n 's/^IOQ3_REV=//p' "$MOD_SRC/build.sh")"
 TMP="$(mktemp -d /tmp/wrecked-patches.XXXXXX)"

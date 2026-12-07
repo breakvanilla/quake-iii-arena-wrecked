@@ -10,7 +10,8 @@ BUILD="$IOQ3/build-win64"
 MOD="wrecked-quake-iii-arena"
 NAME="Wrecked Quake III Arena"
 PK3="$HOME/Library/Application Support/Quake3/$MOD/$MOD.pk3"
-OUT="$WORK/dist/$MOD-windows.zip"
+VERSION="$(cat "$MOD_SRC/VERSION")"
+OUT="$WORK/dist/$MOD-$VERSION-windows.zip"
 STAGE="$(mktemp -d /tmp/$MOD-win.XXXXXX)"
 trap 'rm -rf "$STAGE"' EXIT
 

@@ -9,7 +9,8 @@ IOQ3="$WORK/engine"
 MOD="wrecked-quake-iii-arena"
 NAME="Wrecked Quake III Arena"
 PK3="$HOME/Library/Application Support/Quake3/$MOD/$MOD.pk3"
-OUT="$WORK/dist/$MOD-mac.zip"
+VERSION="$(cat "$MOD_SRC/VERSION")"
+OUT="$WORK/dist/$MOD-$VERSION-mac.zip"
 STAGE="$(mktemp -d /tmp/$MOD-dist.XXXXXX)"
 trap 'rm -rf "$STAGE"' EXIT
 

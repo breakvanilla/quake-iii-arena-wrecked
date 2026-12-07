@@ -29,6 +29,7 @@ Website: [breakvanilla.com](https://breakvanilla.com/). Videos: [youtube.com/@Br
 - `build.sh`: on the first run clones ioquake3 into `engine/` in the work folder (see Building) at upstream commit `87a99d1` of https://github.com/ioquake/ioq3 and applies `patches/`. Then it builds the engine and the game code for macOS and installs the mod pk3 into `~/Library/Application Support/Quake3/wrecked-quake-iii-arena/`.
 - `package-mac.sh`: packs the macOS release zip into `dist/` in the work folder. Run `build.sh` first.
 - `package-windows.sh` and `mingw-w64.cmake`: cross-compile the game for 64-bit Windows on macOS and pack the Windows release zip into `dist/` in the work folder. Run `build.sh` first, it makes the pk3.
+- `VERSION`: the release version, which both package scripts put in the zip names, such as `wrecked-quake-iii-arena-1.0.0-mac.zip`.
 
 ## Building
 

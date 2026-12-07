@@ -1,5 +1,5 @@
 Wrecked Quake III Arena (macOS)
-by breakVanilla (https://breakvanilla.com, https://github.com/breakvanilla, youtube.com/@BreakVanilla)
+by breakVanilla (https://breakvanilla.com/mods/wrecked-quake-iii-arena/, youtube.com/@BreakVanilla)
 
 Destructible walls for Quake III Arena: rockets blast craters into walls, other weapons chip, melt and bore into them, rubble piles up on the floor.
 

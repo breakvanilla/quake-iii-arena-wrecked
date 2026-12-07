@@ -17,7 +17,7 @@ Players download a ready zip from the [releases page](https://github.com/breakva
 
 Gameplay videos with the mod, no commentary: [Vertical Vengeance](https://youtu.be/W8W6YUmb4N0), [House of Pain](https://youtu.be/tY0gEcNF2fg), [bots on Vertical Vengeance](https://youtu.be/CagrNyAXaXU), [bots on Temple of Retribution](https://youtu.be/eFavtv1uSqY).
 
-Website: [breakvanilla.com](https://breakvanilla.com/). Videos: [youtube.com/@BreakVanilla](https://www.youtube.com/@BreakVanilla).
+Website: [breakvanilla.com/mods/wrecked-quake-iii-arena](https://breakvanilla.com/mods/wrecked-quake-iii-arena/). Videos: [youtube.com/@BreakVanilla](https://www.youtube.com/@BreakVanilla).
 
 ## What is in this repository
 

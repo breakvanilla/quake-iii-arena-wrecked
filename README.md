@@ -21,7 +21,7 @@ Website: [breakvanilla.com/mods/wrecked-quake-iii-arena](https://breakvanilla.co
 
 ## What is in this repository
 
-- `patches/`: the mod's changes to ioquake3, one patch per part of the engine: holes in the collision model (`01-collision-holes`, with the new file `code/qcommon/cm_holes.c`), hole console commands and keeping things inside craters visible (`02-server`), the weapons that make them (`03-game`), the effects (`04-cgame`), crater meshes (`05-client-crater-meshes`) and cutting the holes in the OpenGL 2 renderer (`06-renderer`).
+- `patches/`: the mod's changes to ioquake3, one patch per part of the engine: holes in the collision model (`01-collision-holes`, with the new file `code/qcommon/cm_holes.c`), hole console commands and keeping things inside craters visible (`02-server`), the weapons that make them (`03-game`), the effects (`04-cgame`), crater meshes (`05-client-crater-meshes`), cutting the holes in the OpenGL 2 renderer (`06-renderer`) and the WRECKED menu (`07-menu`, with the new file `code/q3_ui/ui_wrecked.c`).
 - `package/`: what the release zips carry besides the game: the player's README and the launcher, for macOS and Windows.
 - `scripts/`: the mod's shaders.
 - `docs/`: the GIFs in this README.
@@ -47,15 +47,18 @@ To play the build, run `build/engine/build/Release/ioquake3.app` with `+set fs_g
 
 ## Changing the engine
 
-`build/engine/` is a plain git clone of ioquake3 and is not part of this repository; `git -C build/engine diff` shows everything the mod changes. Edit the code there, then run `tools/update-patches.sh` to write the changes back into `patches/`. `build.sh` warns when `build/engine/` has changes that are not in `patches/` yet. If a changed file is outside the six parts, `update-patches.sh` stops; add its directory to `PARTS` in the script.
+`build/engine/` is a plain git clone of ioquake3 and is not part of this repository; `git -C build/engine diff` shows everything the mod changes. Edit the code there, then run `tools/update-patches.sh` to write the changes back into `patches/`. `build.sh` warns when `build/engine/` has changes that are not in `patches/` yet. If a changed file is outside every part, `update-patches.sh` stops; add its directory to `PARTS` in the script.
 
 To move to a newer ioquake3: run `tools/update-patches.sh`, move `build/engine/` away, set `IOQ3_REV` in `build.sh` to the new upstream commit and run `build.sh`. Patches that no longer apply cleanly leave conflict markers in `build/engine/`; fix them, run `tools/update-patches.sh` and build again.
 
-## Console settings
+## Settings
 
-- `cg_destruction 0` turns the effects off on the client, `g_destruction` sets the crater size on the server (default 40, 0 turns holes off).
-- `cg_shake`: view shake, 0 turns it off.
-- `cg_rubbleTime`: seconds rubble stays on the floor.
+The WRECKED menu, opened from the main menu or with Esc in a match, changes these four. The console also takes values that this menu does not offer.
+
+- `g_destruction`: the size of a rocket crater (default 40). 0 stops holes from every weapon. It works only in games you host, because craters are not sent over the network.
+- `cg_destruction`: rocks, dust and sparks from hits (default 1). 0 turns them off, and the rubble and the view shake with them.
+- `cg_rubbleTime`: about how many seconds rubble stays on the floor (default 25).
+- `cg_shake`: how strong the view shake is (default 1). 0 turns it off.
 
 ## License
 

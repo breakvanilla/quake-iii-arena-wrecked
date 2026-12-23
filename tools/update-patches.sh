@@ -15,12 +15,13 @@ mkdir "$OUT"
 
 # file name and the engine paths it covers
 PARTS="
-01-collision-holes:code/qcommon cmake
+01-collision-holes:code/qcommon cmake/shared_sources.cmake
 02-server:code/server
 03-game:code/game
 04-cgame:code/cgame
 05-client-crater-meshes:code/client
 06-renderer:code/renderergl2 code/renderercommon code/sdl
+07-menu:code/q3_ui cmake/basegame.cmake
 "
 
 # new files show up in the diff only once git knows about them; a copy of the index keeps the engine's own untouched

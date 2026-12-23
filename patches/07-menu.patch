@@ -1,0 +1,491 @@
+diff --git a/cmake/basegame.cmake b/cmake/basegame.cmake
+index 8a45bfcacd42822a06adfc9369cd0dd6eecb2199..a893d01e21926a7528b79dda40185c9301df47af 100644
+--- a/cmake/basegame.cmake
++++ b/cmake/basegame.cmake
+@@ -113,6 +113,7 @@ set(UI_SOURCES
+     ${SOURCE_DIR}/q3_ui/ui_team.c
+     ${SOURCE_DIR}/q3_ui/ui_teamorders.c
+     ${SOURCE_DIR}/q3_ui/ui_video.c
++    ${SOURCE_DIR}/q3_ui/ui_wrecked.c
+ )
+ 
+ set(UI_BINARY_SOURCES ${SOURCE_DIR}/ui/ui_syscalls.c)
+diff --git a/code/q3_ui/ui_atoms.c b/code/q3_ui/ui_atoms.c
+index ac17814f2fabc27acaf2f3a95ac651f01e6d55ea..f0b9186ecca924cfb459136c5eb3515ccc70f222 100644
+--- a/code/q3_ui/ui_atoms.c
++++ b/code/q3_ui/ui_atoms.c
+@@ -991,6 +991,7 @@ void UI_Cache_f( void ) {
+ 	UI_BotSelectMenu_Cache();
+ 	UI_CDKeyMenu_Cache();
+ 	UI_ModsMenu_Cache();
++	UI_WreckedMenu_Cache();
+ 
+ }
+ 
+diff --git a/code/q3_ui/ui_ingame.c b/code/q3_ui/ui_ingame.c
+index b6871623f49934af4ef482f65e5516025cc2f4c3..05c0c6d07bb404b93974faf80613e50d0f7566a3 100644
+--- a/code/q3_ui/ui_ingame.c
++++ b/code/q3_ui/ui_ingame.c
+@@ -46,6 +46,7 @@ INGAME MENU
+ #define ID_QUIT					17
+ #define ID_RESUME				18
+ #define ID_TEAMORDERS			19
++#define ID_WRECKED				20
+ 
+ 
+ typedef struct {
+@@ -54,6 +55,7 @@ typedef struct {
+ 	menubitmap_s	frame;
+ 	menutext_s		team;
+ 	menutext_s		setup;
++	menutext_s		wrecked;
+ 	menutext_s		server;
+ 	menutext_s		leave;
+ 	menutext_s		restart;
+@@ -115,6 +117,10 @@ void InGame_Event( void *ptr, int notification ) {
+ 		UI_SetupMenu();
+ 		break;
+ 
++	case ID_WRECKED:
++		UI_WreckedMenu();
++		break;
++
+ 	case ID_LEAVEARENA:
+ 		trap_Cmd_ExecuteText( EXEC_APPEND, "disconnect\n" );
+ 		break;
+@@ -249,6 +255,17 @@ void InGame_MenuInit( void ) {
+ 	s_ingame.setup.color				= color_red;
+ 	s_ingame.setup.style				= UI_CENTER|UI_SMALLFONT;
+ 
++	y += INGAME_MENU_VERTICAL_SPACING;
++	s_ingame.wrecked.generic.type		= MTYPE_PTEXT;
++	s_ingame.wrecked.generic.flags		= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
++	s_ingame.wrecked.generic.x			= 320;
++	s_ingame.wrecked.generic.y			= y;
++	s_ingame.wrecked.generic.id			= ID_WRECKED;
++	s_ingame.wrecked.generic.callback	= InGame_Event;
++	s_ingame.wrecked.string				= "WRECKED";
++	s_ingame.wrecked.color				= color_red;
++	s_ingame.wrecked.style				= UI_CENTER|UI_SMALLFONT;
++
+ 	y += INGAME_MENU_VERTICAL_SPACING;
+ 	s_ingame.server.generic.type		= MTYPE_PTEXT;
+ 	s_ingame.server.generic.flags		= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
+@@ -313,6 +330,7 @@ void InGame_MenuInit( void ) {
+ 	Menu_AddItem( &s_ingame.menu, &s_ingame.removebots );
+ 	Menu_AddItem( &s_ingame.menu, &s_ingame.teamorders );
+ 	Menu_AddItem( &s_ingame.menu, &s_ingame.setup );
++	Menu_AddItem( &s_ingame.menu, &s_ingame.wrecked );
+ 	Menu_AddItem( &s_ingame.menu, &s_ingame.server );
+ 	Menu_AddItem( &s_ingame.menu, &s_ingame.restart );
+ 	Menu_AddItem( &s_ingame.menu, &s_ingame.resume );
+diff --git a/code/q3_ui/ui_local.h b/code/q3_ui/ui_local.h
+index 33217bf0147f1e0d246dba8e1339ebba40aba772..092b4e2796697e35b0d70f4c754541f4ee632fac 100644
+--- a/code/q3_ui/ui_local.h
++++ b/code/q3_ui/ui_local.h
+@@ -695,6 +695,12 @@ void			trap_SetPbClStatus( int status );
+ void UI_AddBots_Cache( void );
+ void UI_AddBotsMenu( void );
+ 
++//
++// ui_wrecked.c
++//
++void UI_WreckedMenu_Cache( void );
++void UI_WreckedMenu( void );
++
+ //
+ // ui_removebots.c
+ //
+diff --git a/code/q3_ui/ui_main.c b/code/q3_ui/ui_main.c
+index 216269cf6e3483382a9b4d86dbb3cb91c303ea08..a023fe67acf6a5fa96542291169dbbdcdf4a6ab6 100644
+--- a/code/q3_ui/ui_main.c
++++ b/code/q3_ui/ui_main.c
+@@ -196,6 +196,12 @@ static cvarTable_t		cvarTable[] = {
+ 	{ &ui_drawCrosshairNames, "cg_drawCrosshairNames", "1", CVAR_ARCHIVE },
+ 	{ &ui_marks, "cg_marks", "1", CVAR_ARCHIVE },
+ 
++	// Wrecked: for the mod's menu before a match, with the defaults of cgame and game
++	{ NULL, "g_destruction", "40", CVAR_ARCHIVE },
++	{ NULL, "cg_destruction", "1", CVAR_ARCHIVE },
++	{ NULL, "cg_rubbleTime", "25", CVAR_ARCHIVE },
++	{ NULL, "cg_shake", "1", CVAR_ARCHIVE },
++
+ 	{ &ui_server1, "server1", "", CVAR_ARCHIVE },
+ 	{ &ui_server2, "server2", "", CVAR_ARCHIVE },
+ 	{ &ui_server3, "server3", "", CVAR_ARCHIVE },
+diff --git a/code/q3_ui/ui_menu.c b/code/q3_ui/ui_menu.c
+index 6afacbac5619ac122a16b3d01bdddb0b8fca9356..a8bb6b3e2a07788344392a06c6cd1f7eb64b2e2e 100644
+--- a/code/q3_ui/ui_menu.c
++++ b/code/q3_ui/ui_menu.c
+@@ -40,6 +40,7 @@ MAIN MENU
+ #define ID_TEAMARENA		15
+ #define ID_MODS					16
+ #define ID_EXIT					17
++#define ID_WRECKED				18
+ 
+ #define MAIN_BANNER_MODEL				"models/mapobjects/banner/banner5.md3"
+ #define MAIN_MENU_VERTICAL_SPACING		34
+@@ -51,6 +52,7 @@ typedef struct {
+ 	menutext_s		singleplayer;
+ 	menutext_s		multiplayer;
+ 	menutext_s		setup;
++	menutext_s		wrecked;
+ 	menutext_s		demos;
+ 	menutext_s		cinematics;
+ 	menutext_s		teamArena;
+@@ -108,6 +110,10 @@ void Main_MenuEvent (void* ptr, int event) {
+ 		UI_SetupMenu();
+ 		break;
+ 
++	case ID_WRECKED:
++		UI_WreckedMenu();
++		break;
++
+ 	case ID_DEMOS:
+ 		UI_DemosMenu();
+ 		break;
+@@ -343,6 +349,17 @@ void UI_MainMenu( void ) {
+ 	s_main.setup.color						= color_red;
+ 	s_main.setup.style						= style;
+ 
++	y += MAIN_MENU_VERTICAL_SPACING;
++	s_main.wrecked.generic.type				= MTYPE_PTEXT;
++	s_main.wrecked.generic.flags			= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
++	s_main.wrecked.generic.x				= 320;
++	s_main.wrecked.generic.y				= y;
++	s_main.wrecked.generic.id				= ID_WRECKED;
++	s_main.wrecked.generic.callback			= Main_MenuEvent;
++	s_main.wrecked.string					= "WRECKED";
++	s_main.wrecked.color					= color_red;
++	s_main.wrecked.style					= style;
++
+ 	y += MAIN_MENU_VERTICAL_SPACING;
+ 	s_main.demos.generic.type				= MTYPE_PTEXT;
+ 	s_main.demos.generic.flags				= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
+@@ -406,6 +423,7 @@ void UI_MainMenu( void ) {
+ 	Menu_AddItem( &s_main.menu,	&s_main.singleplayer );
+ 	Menu_AddItem( &s_main.menu,	&s_main.multiplayer );
+ 	Menu_AddItem( &s_main.menu,	&s_main.setup );
++	Menu_AddItem( &s_main.menu,	&s_main.wrecked );
+ 	Menu_AddItem( &s_main.menu,	&s_main.demos );
+ 	Menu_AddItem( &s_main.menu,	&s_main.cinematics );
+ 	if (teamArena) {
+diff --git a/code/q3_ui/ui_wrecked.c b/code/q3_ui/ui_wrecked.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..aad83dace2316f0219f44e45689532e9a61bd3f5
+--- /dev/null
++++ b/code/q3_ui/ui_wrecked.c
+@@ -0,0 +1,313 @@
++/*
++===========================================================================
++Copyright (C) 1999-2005 Id Software, Inc.
++
++This file is part of Quake III Arena source code.
++
++Quake III Arena source code is free software; you can redistribute it
++and/or modify it under the terms of the GNU General Public License as
++published by the Free Software Foundation; either version 2 of the License,
++or (at your option) any later version.
++
++Quake III Arena source code is distributed in the hope that it will be
++useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
++MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++GNU General Public License for more details.
++
++You should have received a copy of the GNU General Public License
++along with Quake III Arena source code; if not, write to the Free Software
++Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
++===========================================================================
++*/
++//
++/*
++=======================================================================
++
++WRECKED MENU
++
++Settings of the mod, opened from the main menu and the in-game menu
++
++=======================================================================
++*/
++
++
++#include "ui_local.h"
++
++
++#define ART_FRAME		"menu/art/addbotframe"
++#define ART_BACK0		"menu/art/back_0"
++#define ART_BACK1		"menu/art/back_1"
++
++#define ROW_X			336
++#define ROW_Y			164
++#define ROW_SPACING		24
++#define STATUS_Y		280
++
++#define ID_CHOICE		10
++#define ID_DEBRIS		11
++#define ID_BACK			12
++
++#define NUM_PRESETS		4
++
++
++// a list of presets for one cvar
++typedef struct {
++	menulist_s	list;		// first, so that a menu item pointer is also a choice_t pointer
++	const char	*cvar;
++	const char	*names[NUM_PRESETS + 2];
++	float		values[NUM_PRESETS + 1];
++	char		custom[16];
++} choice_t;
++
++typedef struct {
++	menuframework_s		menu;
++	menutext_s			banner;
++	menubitmap_s		frame;
++	choice_t			craters;
++	menuradiobutton_s	debris;
++	choice_t			rubble;
++	choice_t			shake;
++	menubitmap_s		back;
++} wreckedmenu_t;
++
++static wreckedmenu_t	s_wrecked;
++
++static const char	*crater_names[NUM_PRESETS] = { "off", "small", "normal", "big" };
++static const float	crater_values[NUM_PRESETS] = { 0, 24, 40, 60 };
++
++static const char	*rubble_names[NUM_PRESETS] = { "10 sec", "25 sec", "1 min", "2 min" };
++static const float	rubble_values[NUM_PRESETS] = { 10, 25, 60, 120 };
++
++static const char	*shake_names[NUM_PRESETS] = { "off", "light", "normal", "strong" };
++static const float	shake_values[NUM_PRESETS] = { 0, 0.5f, 1, 2 };
++
++static const char	*host_only_names[] = { "only when you host", NULL };
++
++
++/*
++=================
++Wrecked_UpdateGrayed
++
++Rubble and view shake come with the debris effects
++=================
++*/
++static void Wrecked_UpdateGrayed( void ) {
++	if( s_wrecked.debris.curvalue ) {
++		s_wrecked.rubble.list.generic.flags &= ~QMF_GRAYED;
++		s_wrecked.shake.list.generic.flags &= ~QMF_GRAYED;
++	}
++	else {
++		s_wrecked.rubble.list.generic.flags |= QMF_GRAYED;
++		s_wrecked.shake.list.generic.flags |= QMF_GRAYED;
++	}
++}
++
++
++/*
++=================
++Wrecked_Event
++=================
++*/
++static void Wrecked_Event( void *ptr, int event ) {
++	choice_t	*choice;
++
++	if( event != QM_ACTIVATED ) {
++		return;
++	}
++
++	switch( ((menucommon_s*)ptr)->id ) {
++	case ID_CHOICE:
++		choice = (choice_t *)ptr;
++		trap_Cvar_SetValue( choice->cvar, choice->values[choice->list.curvalue] );
++		break;
++
++	case ID_DEBRIS:
++		trap_Cvar_SetValue( "cg_destruction", s_wrecked.debris.curvalue );
++		Wrecked_UpdateGrayed();
++		break;
++
++	case ID_BACK:
++		UI_PopMenu();
++		break;
++	}
++}
++
++
++/*
++=================
++Wrecked_Key
++=================
++*/
++static sfxHandle_t Wrecked_Key( int key ) {
++	menucommon_s	*item;
++
++	// a list also takes clicks made outside it
++	item = Menu_ItemAtCursor( &s_wrecked.menu );
++	if( key == K_MOUSE1 && item && !( item->flags & QMF_HASMOUSEFOCUS ) ) {
++		return 0;
++	}
++
++	return Menu_DefaultKey( &s_wrecked.menu, key );
++}
++
++
++/*
++=================
++Wrecked_StatusBar
++=================
++*/
++static void Wrecked_StatusBar( void *self ) {
++	const char	*text;
++
++	if( self == &s_wrecked.craters ) {
++		text = "How big a crater a rocket leaves";
++	}
++	else if( self == &s_wrecked.debris ) {
++		text = "Rocks, dust and sparks from hits";
++	}
++	else if( self == &s_wrecked.rubble ) {
++		text = "How long rocks stay on the floor";
++	}
++	else {
++		text = "How hard a rocket blast shakes the view";
++	}
++
++	UI_DrawString( 320, STATUS_Y, text, UI_SMALLFONT|UI_CENTER, colorWhite );
++}
++
++
++/*
++=================
++Wrecked_AddRow
++=================
++*/
++static void Wrecked_AddRow( menucommon_s *item, int type, int id, const char *name, int row ) {
++	item->type		= type;
++	item->id		= id;
++	item->name		= name;
++	item->flags		|= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
++	item->x			= ROW_X;
++	item->y			= ROW_Y + row * ROW_SPACING;
++	item->callback	= Wrecked_Event;
++	item->statusbar	= Wrecked_StatusBar;
++	Menu_AddItem( &s_wrecked.menu, item );
++}
++
++
++/*
++=================
++Wrecked_InitChoice
++
++A value that is not a preset is one more entry in the list, under its own number
++=================
++*/
++static void Wrecked_InitChoice( choice_t *choice, const char *cvar, const char **names, const float *values, const char *unit ) {
++	float	value;
++	int		i;
++
++	value = trap_Cvar_VariableValue( cvar );
++	choice->cvar = cvar;
++	choice->list.itemnames = choice->names;
++	choice->list.curvalue = NUM_PRESETS;
++	for( i = 0; i < NUM_PRESETS; i++ ) {
++		choice->names[i] = names[i];
++		choice->values[i] = values[i];
++		if( values[i] == value ) {
++			choice->list.curvalue = i;
++		}
++	}
++
++	if( choice->list.curvalue == NUM_PRESETS ) {
++		// at most 7 characters of the number, to leave room for the unit
++		trap_Cvar_VariableStringBuffer( cvar, choice->custom, 8 );
++		Q_strcat( choice->custom, sizeof(choice->custom), unit );
++		choice->names[NUM_PRESETS] = choice->custom;
++		choice->values[NUM_PRESETS] = value;
++	}
++}
++
++
++/*
++=================
++UI_WreckedMenu_Cache
++=================
++*/
++void UI_WreckedMenu_Cache( void ) {
++	trap_R_RegisterShaderNoMip( ART_FRAME );
++	trap_R_RegisterShaderNoMip( ART_BACK0 );
++	trap_R_RegisterShaderNoMip( ART_BACK1 );
++}
++
++
++/*
++=================
++UI_WreckedMenu
++=================
++*/
++void UI_WreckedMenu( void ) {
++	uiClientState_t	cs;
++	qboolean		connected;
++
++	memset( &s_wrecked, 0, sizeof(s_wrecked) );
++	UI_WreckedMenu_Cache();
++
++	trap_GetClientState( &cs );
++	connected = cs.connState >= CA_CONNECTED;
++
++	s_wrecked.menu.key			= Wrecked_Key;
++	s_wrecked.menu.wrapAround	= qtrue;
++	s_wrecked.menu.fullscreen	= !connected;
++
++	s_wrecked.banner.generic.type	= MTYPE_BTEXT;
++	s_wrecked.banner.generic.x		= 320;
++	s_wrecked.banner.generic.y		= 16;
++	s_wrecked.banner.string			= "WRECKED";
++	s_wrecked.banner.color			= color_white;
++	s_wrecked.banner.style			= UI_CENTER;
++	Menu_AddItem( &s_wrecked.menu, &s_wrecked.banner );
++
++	s_wrecked.frame.generic.type	= MTYPE_BITMAP;
++	s_wrecked.frame.generic.flags	= QMF_INACTIVE;
++	s_wrecked.frame.generic.name	= ART_FRAME;
++	s_wrecked.frame.generic.x		= 320-233;
++	s_wrecked.frame.generic.y		= 240-166;
++	s_wrecked.frame.width			= 466;
++	s_wrecked.frame.height			= 332;
++	// drawn twice, to keep gray text readable over a bright wall
++	Menu_AddItem( &s_wrecked.menu, &s_wrecked.frame );
++	Menu_AddItem( &s_wrecked.menu, &s_wrecked.frame );
++
++	Wrecked_InitChoice( &s_wrecked.craters, "g_destruction", crater_names, crater_values, "" );
++	// craters are not sent over the network
++	if( connected && !trap_Cvar_VariableValue( "sv_running" ) ) {
++		s_wrecked.craters.list.itemnames = host_only_names;
++		s_wrecked.craters.list.curvalue = 0;
++		s_wrecked.craters.list.generic.flags |= QMF_GRAYED;
++	}
++	Wrecked_AddRow( &s_wrecked.craters.list.generic, MTYPE_SPINCONTROL, ID_CHOICE, "Craters:", 0 );
++
++	s_wrecked.debris.curvalue = trap_Cvar_VariableValue( "cg_destruction" ) != 0;
++	Wrecked_AddRow( &s_wrecked.debris.generic, MTYPE_RADIOBUTTON, ID_DEBRIS, "Debris and Dust:", 1 );
++
++	Wrecked_InitChoice( &s_wrecked.rubble, "cg_rubbleTime", rubble_names, rubble_values, " sec" );
++	Wrecked_AddRow( &s_wrecked.rubble.list.generic, MTYPE_SPINCONTROL, ID_CHOICE, "Rubble Stays:", 2 );
++
++	Wrecked_InitChoice( &s_wrecked.shake, "cg_shake", shake_names, shake_values, "" );
++	Wrecked_AddRow( &s_wrecked.shake.list.generic, MTYPE_SPINCONTROL, ID_CHOICE, "View Shake:", 3 );
++
++	Wrecked_UpdateGrayed();
++
++	s_wrecked.back.generic.type		= MTYPE_BITMAP;
++	s_wrecked.back.generic.name		= ART_BACK0;
++	s_wrecked.back.generic.flags	= QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
++	s_wrecked.back.generic.id		= ID_BACK;
++	s_wrecked.back.generic.callback	= Wrecked_Event;
++	s_wrecked.back.generic.x		= 320-64;
++	s_wrecked.back.generic.y		= 320;
++	s_wrecked.back.width			= 128;
++	s_wrecked.back.height			= 64;
++	s_wrecked.back.focuspic			= ART_BACK1;
++	Menu_AddItem( &s_wrecked.menu, &s_wrecked.back );
++
++	UI_PushMenu( &s_wrecked.menu );
++}

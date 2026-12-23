@@ -16,10 +16,15 @@ Install
 3. If "Windows protected your PC" appears, click "More info", then "Run anyway".
 
 Settings
-Open the console with the ~ key or Shift+Esc and type:
-- cg_destruction 0 to turn the effects off
-- cg_shake 0 to turn the view shake off
+Choose WRECKED in the main menu, or press Esc in a match and choose it there:
+- Craters: how big a crater a rocket leaves. Off stops holes from every weapon. Works only in games you host.
+- Debris and Dust: rocks, dust and sparks from hits. Off also turns off the rubble and the view shake.
+- Rubble Stays: how long rocks stay on the floor.
+- View Shake: how hard a rocket blast shakes the view.
+For any other value, open the console with the ~ key or Shift+Esc and type:
+- g_destruction N for the crater size (40 by default)
 - cg_rubbleTime N for the seconds rubble stays on the floor (25 by default)
+- cg_shake N for the view shake (1 by default)
 
 Uninstall
 Delete what you copied: "Wrecked Quake III Arena.exe", "Play Wrecked Quake III Arena.bat", renderer_opengl2.dll, SDL2.dll, the wrecked-quake-iii-arena folder, "Wrecked Quake III Arena README.txt" and LICENSE-ioquake3.txt. The game's own files are not changed. Settings are in %APPDATA%\Quake3\wrecked-quake-iii-arena.
